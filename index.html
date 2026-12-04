@@ -3,18 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>بوابة البث المباشر ولوحة التحكم</title>
+  <title>بوابة البث المباشر ولوحة التحكم المتقدمة</title>
+  <!-- مكتبات تشغيل HLS و DASH في المتصفح -->
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script src="https://cdn.dashjs.org/latest/dash.all.min.js"></script>
   <style>
     :root {
-      --bg-main: #0b0e14;
-      --bg-panel: rgba(18, 24, 36, 0.86);
-      --bg-card: rgba(24, 32, 48, 0.78);
+      --bg-main: #090d14;
+      --bg-panel: rgba(16, 22, 34, 0.92);
+      --bg-card: rgba(22, 30, 46, 0.84);
       --border-glow: rgba(212, 175, 55, 0.32);
       --gold: #d4af37;
-      --gold-hover: #e5c158;
+      --gold-hover: #eab308;
       --emerald: #10b981;
       --crimson: #ef4444;
-      --blue: #3b82f6;
+      --blue: #38bdf8;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
     }
@@ -29,7 +32,7 @@
     html, body {
       width: 100%;
       min-height: 100vh;
-      background: radial-gradient(circle at top right, #162033 0%, var(--bg-main) 65%);
+      background: radial-gradient(circle at top right, #152238 0%, var(--bg-main) 65%);
       color: var(--text-main);
       overflow-x: hidden;
     }
@@ -41,18 +44,18 @@
       flex-direction: column;
     }
 
-    /* الهيدر العلوي بعرض كامل */
+    /* الهيدر العلوي بعرض 100% */
     header {
       width: 100%;
-      padding: 16px 4%;
-      background: rgba(11, 14, 20, 0.9);
+      padding: 15px 3%;
+      background: rgba(9, 13, 20, 0.94);
       backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border-glow);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       position: sticky;
       top: 0;
       z-index: 100;
@@ -72,7 +75,7 @@
       background: rgba(239, 68, 68, 0.15);
       color: var(--crimson);
       border: 1px solid var(--crimson);
-      padding: 4px 12px;
+      padding: 3px 11px;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
@@ -80,27 +83,32 @@
 
     .header-actions {
       display: flex;
-      align-items: center;
+      flex-wrap: wrap;
       gap: 10px;
     }
 
     main {
       width: 100%;
       flex: 1;
-      padding: 28px 4%;
+      padding: 24px 3%;
     }
 
-    /* الأزرار العامة */
+    /* الأزرار */
     .btn {
-      padding: 9px 18px;
+      padding: 9px 16px;
       border-radius: 10px;
       border: 1px solid var(--border-glow);
       background: var(--bg-card);
       color: var(--text-main);
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
       transition: 0.2s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
     }
 
     .btn:hover {
@@ -110,13 +118,13 @@
 
     .btn-gold {
       background: linear-gradient(135deg, var(--gold), #b48a1e);
-      color: #0b0e14;
+      color: #090d14;
       border: none;
     }
 
     .btn-gold:hover {
       background: var(--gold-hover);
-      color: #0b0e14;
+      color: #090d14;
     }
 
     .btn-emerald {
@@ -127,11 +135,22 @@
 
     .btn-emerald:hover {
       background: var(--emerald);
-      color: #0b0e14;
+      color: #090d14;
+    }
+
+    .btn-blue {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .btn-blue:hover {
+      background: var(--blue);
+      color: #090d14;
     }
 
     .btn-danger {
-      background: rgba(239, 68, 68, 0.12);
+      background: rgba(239, 68, 68, 0.14);
       border-color: rgba(239, 68, 68, 0.45);
       color: var(--crimson);
     }
@@ -142,16 +161,25 @@
     }
 
     .btn-sm {
-      padding: 6px 12px;
-      font-size: 0.82rem;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+    }
+
+    .view-panel {
+      display: none;
+      width: 100%;
+    }
+
+    .view-panel.active {
+      display: block;
     }
 
     /* شبكة الأقسام الرئيسية */
     .sections-grid {
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
-      gap: 22px;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 20px;
     }
 
     .section-card {
@@ -159,13 +187,13 @@
       backdrop-filter: blur(16px);
       border: 1px solid var(--border-glow);
       border-radius: 18px;
-      padding: 28px 24px;
+      padding: 28px 22px;
       cursor: pointer;
       transition: all 0.25s ease;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 180px;
+      min-height: 175px;
     }
 
     .section-card:hover {
@@ -176,55 +204,46 @@
 
     .section-title {
       font-size: 1.35rem;
-      font-weight: 700;
-      margin-bottom: 10px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--gold);
     }
 
     .section-desc {
       color: var(--text-muted);
-      font-size: 0.94rem;
-      line-height: 1.6;
+      font-size: 0.92rem;
+      line-height: 1.55;
     }
 
     .section-footer {
-      margin-top: 20px;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
       display: flex;
       justify-content: space-between;
       align-items: center;
       color: var(--emerald);
-      font-weight: 600;
-      font-size: 0.9rem;
+      font-weight: 700;
+      font-size: 0.88rem;
     }
 
-    /* العروض الفرعية */
-    .view-panel {
-      display: none;
-      width: 100%;
-    }
-
-    .view-panel.active {
-      display: block;
-    }
-
+    /* صفحة القسم الداخلية */
     .top-bar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 16px;
-      margin-bottom: 24px;
+      gap: 14px;
+      margin-bottom: 22px;
     }
 
-    /* مشغل البث */
     .player-container {
       width: 100%;
       background: #000;
       border-radius: 18px;
       overflow: hidden;
       border: 1px solid var(--border-glow);
-      margin-bottom: 28px;
+      margin-bottom: 24px;
       display: none;
     }
 
@@ -233,11 +252,13 @@
     }
 
     .player-header {
-      padding: 14px 20px;
+      padding: 12px 18px;
       background: #131823;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
     }
 
     .video-frame {
@@ -249,19 +270,18 @@
       background: #000;
     }
 
-    /* قائمة القنوات في صفحة القسم */
     .channels-list {
       width: 100%;
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
-      gap: 18px;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
     }
 
     .channel-item {
       background: var(--bg-card);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 14px;
-      padding: 18px 20px;
+      padding: 16px 18px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -274,25 +294,32 @@
     }
 
     .channel-info h4 {
-      font-size: 1.05rem;
-      margin-bottom: 4px;
+      font-size: 1.02rem;
+      margin-bottom: 5px;
     }
 
-    .channel-info span {
-      font-size: 0.82rem;
-      color: var(--text-muted);
+    .badge-format {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(212, 175, 55, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(212, 175, 55, 0.35);
     }
 
-    /* لوحة التحكم الإدارية */
-    .admin-grid {
+    /* لوحة التحكم المتقدمة */
+    .admin-layout {
       width: 100%;
       display: grid;
-      grid-template-columns: 1fr 1.6fr;
-      gap: 24px;
+      grid-template-columns: 1.05fr 1.35fr;
+      gap: 22px;
+      align-items: start;
     }
 
-    @media (max-width: 960px) {
-      .admin-grid {
+    @media (max-width: 1050px) {
+      .admin-layout {
         grid-template-columns: 1fr;
       }
     }
@@ -301,48 +328,136 @@
       background: var(--bg-panel);
       border: 1px solid var(--border-glow);
       border-radius: 18px;
-      padding: 24px;
+      padding: 22px;
+      margin-bottom: 22px;
     }
 
     .admin-card h3 {
       color: var(--gold);
-      margin-bottom: 16px;
-      font-size: 1.15rem;
+      margin-bottom: 14px;
+      font-size: 1.1rem;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
       padding-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .tab-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(9, 13, 20, 0.7);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .tab-btn.active {
+      background: var(--gold);
+      color: #090d14;
+      border-color: var(--gold);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
     }
 
     .form-group {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-bottom: 18px;
     }
 
-    input, select {
+    input, select, textarea {
       width: 100%;
-      padding: 11px 14px;
+      padding: 10px 13px;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(11, 14, 20, 0.85);
+      background: rgba(9, 13, 20, 0.88);
       color: var(--text-main);
       outline: none;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
-    input:focus, select:focus {
+    input:focus, select:focus, textarea:focus {
       border-color: var(--gold);
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+      font-family: monospace;
+      direction: ltr;
+    }
+
+    .formats-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+
+    .fmt-chip {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* شاشة العرض داخل لوحة التحكم */
+    .admin-preview-box {
+      width: 100%;
+      background: #000;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border-glow);
+    }
+
+    .preview-footer {
+      padding: 10px 14px;
+      background: #111827;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+    }
+
+    /* قائمة القنوات في اللوحة */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
     }
 
     .manage-list {
       display: flex;
       flex-direction: column;
       gap: 10px;
-      margin-top: 14px;
+      max-height: 560px;
+      overflow-y: auto;
+      padding-left: 4px;
     }
 
     .manage-row {
-      background: rgba(11, 14, 20, 0.65);
+      background: rgba(9, 13, 20, 0.72);
       border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 12px;
       padding: 12px 14px;
@@ -353,8 +468,34 @@
       gap: 10px;
     }
 
-    .manage-row.hidden-item {
-      opacity: 0.5;
+    .manage-row.broken-row {
+      border-color: rgba(239, 68, 68, 0.55);
+      background: rgba(239, 68, 68, 0.07);
+    }
+
+    .status-pill {
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .status-ok {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald);
+      border: 1px solid var(--emerald);
+    }
+
+    .status-broken {
+      background: rgba(239, 68, 68, 0.18);
+      color: var(--crimson);
+      border: 1px solid var(--crimson);
+    }
+
+    .status-unknown {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text-muted);
+      border: 1px solid rgba(148, 163, 184, 0.35);
     }
 
     .row-actions {
@@ -363,12 +504,21 @@
       gap: 6px;
     }
 
-    .empty-msg {
-      color: var(--text-muted);
-      text-align: center;
-      padding: 28px;
-      background: rgba(255, 255, 255, 0.03);
+    .toast-alert {
+      position: fixed;
+      bottom: 22px;
+      left: 22px;
+      background: #1e293b;
+      color: var(--text-main);
+      border: 1px solid var(--gold);
+      padding: 12px 18px;
       border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+      z-index: 999;
+      display: none;
+      max-width: 380px;
+      line-height: 1.5;
+      font-size: 0.9rem;
     }
   </style>
 </head>
@@ -380,18 +530,18 @@
         <span class="live-badge">● مباشر</span>
       </div>
       <div class="header-actions">
-        <button class="btn" id="navHomeBtn" onclick="switchView('home')">الرئيسية</button>
-        <button class="btn btn-gold" id="navAdminBtn" onclick="switchView('admin')">⚙ لوحة التحكم</button>
+        <button class="btn" onclick="switchView('home')">الرئيسية (الأقسام)</button>
+        <button class="btn btn-gold" onclick="switchView('admin')">⚙ لوحة التحكم والفحص</button>
       </div>
     </header>
 
     <main>
-      <!-- 1. واجهة الموقع الرئيسية (الأقسام) -->
+      <!-- 1. واجهة الموقع الرئيسية (الأقسام الخمسة) -->
       <section id="homeView" class="view-panel active">
         <div id="sectionsGrid" class="sections-grid"></div>
       </section>
 
-      <!-- 2. صفحة القسم الداخلية (القنوات + المشغل) -->
+      <!-- 2. صفحة القسم الداخلية -->
       <section id="categoryView" class="view-panel">
         <div class="top-bar">
           <button class="btn" onclick="switchView('home')">→ العودة للأقسام</button>
@@ -401,47 +551,156 @@
         <div id="playerContainer" class="player-container">
           <div class="player-header">
             <strong id="nowPlayingTitle">جاري التشغيل...</strong>
-            <button class="btn btn-sm" onclick="closePlayer()">إغلاق المشغل ✕</button>
+            <div class="row-actions">
+              <a id="externalVlcBtn" class="btn btn-blue btn-sm" href="#" target="_blank">فتح في VLC / مشغل خارجي</a>
+              <button class="btn btn-sm" onclick="closePublicPlayer()">إغلاق المشغل ✕</button>
+            </div>
           </div>
-          <div id="playerMount"></div>
+          <div id="publicPlayerMount"></div>
         </div>
 
         <div id="channelsList" class="channels-list"></div>
       </section>
 
-      <!-- 3. لوحة التحكم الإدارية الكاملة -->
+      <!-- 3. لوحة التحكم الشاملة -->
       <section id="adminView" class="view-panel">
         <div class="top-bar">
-          <h2 style="color: var(--gold);">لوحة التحكم وإدارة البث</h2>
+          <h2 style="color: var(--gold);">لوحة التحكم — إدارة الروابط والفرز والفحص</h2>
           <div class="row-actions">
-            <button class="btn btn-emerald btn-sm" onclick="exportBackup()">⬇ تصدير نسخة احتياطية</button>
-            <button class="btn btn-sm" onclick="document.getElementById('importFile').click()">⬆ استيراد نسخة</button>
-            <button class="btn btn-danger btn-sm" onclick="resetDefaultData()">↺ استعادة الافتراضي</button>
-            <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)" />
+            <button class="btn btn-blue btn-sm" onclick="checkAllChannelsHealth()">🔍 فحص حالة جميع القنوات</button>
+            <button class="btn btn-danger btn-sm" onclick="deleteBrokenChannels()">🗑 حذف المتعطلة فقط</button>
+            <button class="btn btn-emerald btn-sm" onclick="exportBackup()">⬇ تصدير JSON</button>
           </div>
         </div>
 
-        <div class="admin-grid">
-          <!-- العمود الأول: إدارة الأقسام -->
-          <div class="admin-card">
-            <h3>1. إدارة الأقسام</h3>
-            <div class="form-group">
-              <input type="text" id="newSecTitle" placeholder="اسم القسم (مثال: القنوات الإخبارية)" />
-              <input type="text" id="newSecDesc" placeholder="وصف مختصر للقسم" />
-              <button class="btn btn-gold" onclick="createSection()">+ إضافة قسم جديد</button>
+        <div class="admin-layout">
+          <!-- العمود الأيمن: الإضافة والاستيراد + شاشة العرض الفورية -->
+          <div>
+            <!-- شاشة العرض داخل اللوحة للتأكد من التشغيل -->
+            <div class="admin-card">
+              <h3>
+                <span>📺 شاشة العرض والمعاينة الفورية</span>
+                <span id="adminPlayerStatus" class="status-pill status-unknown">جاهز للاختبار</span>
+              </h3>
+              <div class="admin-preview-box">
+                <div id="adminPlayerMount">
+                  <div style="aspect-ratio:16/9; display:flex; align-items:center; justify-content:center; color:var(--text-muted); padding:20px; text-align:center;">
+                    اختر أي قناة من القائمة واضغط "معاينة" أو أدخل رابطاً لاختبار التشغيل هنا مباشرة
+                  </div>
+                </div>
+                <div class="preview-footer">
+                  <span id="adminNowPlaying">لم يتم اختيار قناة بعد</span>
+                  <div class="row-actions">
+                    <button class="btn btn-emerald btn-sm" onclick="markCurrentPreviewStatus('ok')">✓ تعمل</button>
+                    <button class="btn btn-danger btn-sm" onclick="markCurrentPreviewStatus('broken')">✕ متعطلة</button>
+                    <a id="adminVlcLink" class="btn btn-blue btn-sm" href="#" target="_blank">فتح خارجي</a>
+                  </div>
+                </div>
+              </div>
             </div>
-            <div id="adminSectionsList" class="manage-list"></div>
+
+            <!-- إضافة رابط أو استيراد -->
+            <div class="admin-card">
+              <h3>➕ إضافة روابط / استيراد قوائم</h3>
+              <div class="tabs">
+                <button class="tab-btn active" onclick="switchAddTab('single', this)">رابط فردي / متعدد</button>
+                <button class="tab-btn" onclick="switchAddTab('m3uUrl', this)">استيراد من رابط (M3U/M3U8)</button>
+                <button class="tab-btn" onclick="switchAddTab('m3uFile', this)">استيراد من ملف</button>
+              </div>
+
+              <!-- تبويب 1: رابط فردي أو قائمة روابط -->
+              <div id="tab_single" class="tab-content active">
+                <div class="form-group">
+                  <input type="text" id="singleName" placeholder="اسم القناة (اختياري عند لصق قائمة M3U)" />
+                  <input type="text" id="singleUrl" placeholder="ضع الرابط هنا (m3u8, ts, mp4, rtmp, rtsp, srt, webrtc, youtube...)" />
+                  <select id="singleCategory">
+                    <option value="auto">فرز تلقائي ذكي حسب اسم القناة</option>
+                    <option value="general">عام</option>
+                    <option value="news">إخباري</option>
+                    <option value="sports">رياضي</option>
+                    <option value="kids">أطفال</option>
+                    <option value="islamic">إسلامي</option>
+                  </select>
+                  <button class="btn btn-gold" onclick="addSingleLink()">+ إضافة وفحص التكرار</button>
+                </div>
+              </div>
+
+              <!-- تبويب 2: استيراد من رابط -->
+              <div id="tab_m3uUrl" class="tab-content">
+                <div class="form-group">
+                  <input type="text" id="remotePlaylistUrl" placeholder="ضع رابط ملف .m3u أو .m3u8 هنا..." />
+                  <select id="remoteDefaultCat">
+                    <option value="auto">فرز تلقائي لكل قناة في قسمها (عام / إخباري / رياضي / أطفال / إسلامي)</option>
+                    <option value="general">وضع الكل في: عام</option>
+                    <option value="news">وضع الكل في: إخباري</option>
+                    <option value="sports">وضع الكل في: رياضي</option>
+                    <option value="kids">وضع الكل في: أطفال</option>
+                    <option value="islamic">وضع الكل في: إسلامي</option>
+                  </select>
+                  <button class="btn btn-gold" onclick="importFromUrl()">⬇ جلب واستيراد مع استبعاد المكرر</button>
+                </div>
+              </div>
+
+              <!-- تبويب 3: استيراد من ملف -->
+              <div id="tab_m3uFile" class="tab-content">
+                <div class="form-group">
+                  <input type="file" id="playlistFileInput" accept=".m3u,.m3u8,.txt,.json" />
+                  <select id="fileDefaultCat">
+                    <option value="auto">فرز تلقائي لكل قناة في قسمها</option>
+                    <option value="general">وضع الكل في: عام</option>
+                    <option value="news">وضع الكل في: إخباري</option>
+                    <option value="sports">وضع الكل في: رياضي</option>
+                    <option value="kids">وضع الكل في: أطفال</option>
+                    <option value="islamic">وضع الكل في: إسلامي</option>
+                  </select>
+                  <button class="btn btn-gold" onclick="importFromFile()">📂 قراءة الملف وفرز القنوات</button>
+                </div>
+              </div>
+
+              <!-- عرض الصيغ والبروتوكولات المدعومة -->
+              <div class="formats-tags" title="الصيغ والبروتوكولات المدعومة">
+                <span class="fmt-chip">.m3u</span><span class="fmt-chip">.m3u8</span><span class="fmt-chip">.ts</span>
+                <span class="fmt-chip">.m2ts</span><span class="fmt-chip">.mts</span><span class="fmt-chip">.mp4</span>
+                <span class="fmt-chip">.m4v</span><span class="fmt-chip">.mov</span><span class="fmt-chip">.avi</span>
+                <span class="fmt-chip">.mkv</span><span class="fmt-chip">.flv</span><span class="fmt-chip">.webm</span>
+                <span class="fmt-chip">.wmv</span><span class="fmt-chip">.mpg</span><span class="fmt-chip">.mpeg</span>
+                <span class="fmt-chip">.3gp</span><span class="fmt-chip">.ogg</span><span class="fmt-chip">.ogv</span>
+                <span class="fmt-chip">.asf</span><span class="fmt-chip">.vob</span><span class="fmt-chip">RTMP</span>
+                <span class="fmt-chip">RTMPS</span><span class="fmt-chip">RTSP</span><span class="fmt-chip">RTP</span>
+                <span class="fmt-chip">UDP</span><span class="fmt-chip">HTTP/S</span><span class="fmt-chip">SRT</span>
+                <span class="fmt-chip">RIST</span><span class="fmt-chip">WebRTC</span><span class="fmt-chip">DASH</span>
+                <span class="fmt-chip">MPEG-DASH</span><span class="fmt-chip">HLS</span><span class="fmt-chip">MSS</span>
+                <span class="fmt-chip">MPEG-TS</span><span class="fmt-chip">.aac</span><span class="fmt-chip">.mp3</span>
+                <span class="fmt-chip">.ac3</span><span class="fmt-chip">.eac3</span><span class="fmt-chip">.wav</span>
+                <span class="fmt-chip">.flac</span><span class="fmt-chip">.opus</span><span class="fmt-chip">.m4a</span>
+              </div>
+            </div>
           </div>
 
-          <!-- العمود الثاني: إدارة القنوات والروابط -->
+          <!-- العمود الأيسر: قائمة القنوات المفرزة وحالتها -->
           <div class="admin-card">
-            <h3>2. إدارة القنوات والروابط</h3>
-            <div class="form-group">
-              <select id="channelSectionSelect" onchange="renderAdminChannels()"></select>
-              <input type="text" id="newChName" placeholder="اسم القناة (مثال: قناة الجزيرة مباشر)" />
-              <input type="text" id="newChUrl" placeholder="رابط YouTube Live أو رابط بث مباشر" />
-              <button class="btn btn-gold" onclick="createChannel()">+ إضافة القناة للقسم</button>
+            <h3>
+              <span>📋 القنوات المفرزة وحالة البث</span>
+              <span id="totalChannelsBadge" style="font-size:0.85rem; color:var(--text-muted);"></span>
+            </h3>
+
+            <div class="filter-bar">
+              <select id="adminFilterCategory" style="flex:1; min-width:140px;" onchange="renderAdminList()">
+                <option value="all">جميع الأقسام</option>
+                <option value="general">قسم: عام</option>
+                <option value="news">قسم: إخباري</option>
+                <option value="sports">قسم: رياضي</option>
+                <option value="kids">قسم: أطفال</option>
+                <option value="islamic">قسم: إسلامي</option>
+              </select>
+              <select id="adminFilterStatus" style="flex:1; min-width:140px;" onchange="renderAdminList()">
+                <option value="all">جميع الحالات</option>
+                <option value="ok">✓ شغالة فقط</option>
+                <option value="broken">✕ متعطلة فقط</option>
+                <option value="unknown">? لم تُفحص</option>
+              </select>
             </div>
+
             <div id="adminChannelsList" class="manage-list"></div>
           </div>
         </div>
@@ -449,50 +708,115 @@
     </main>
   </div>
 
+  <div id="toastAlert" class="toast-alert"></div>
+
   <script>
-    const STORAGE_KEY = "live_portal_data_v1";
+    const STORAGE_KEY = "almoghani_portal_v2";
 
-    const defaultData = {
-      sections: [
-        {
-          id: "sec_news",
-          title: "القنوات الإخبارية",
-          desc: "متابعة مستمرة للأخبار العاجلة والتغطيات المباشرة على مدار الساعة.",
-          visible: true,
-          channels: [
-            {
-              id: "ch_1",
-              name: "قناة الجزيرة الآن - البث الحي",
-              url: "https://www.youtube.com/live/bNyUyrR0PHo?si=u8qFc73sZV7huqxq",
-              visible: true
-            },
-            {
-              id: "ch_2",
-              name: "العربية مباشر - بث حي",
-              url: "https://www.youtube.com/live/n7eQejkXbnM?si=khBJHtyYG7xzm4Dx",
-              visible: true
-            }
-          ]
-        }
-      ]
-    };
+    const SECTIONS_META = [
+      { id: "general", title: "عام", desc: "قنوات منوعة، وثائقية، وبث مباشر عام." },
+      { id: "news", title: "إخباري", desc: "تغطية إخبارية عاجلة ومباشرة على مدار الساعة." },
+      { id: "sports", title: "رياضي", desc: "القنوات والبرامج الرياضية الرسمية والمباشرة." },
+      { id: "kids", title: "أطفال", desc: "برامج وقنوات تعليمية وترفيهية للأطفال." },
+      { id: "islamic", title: "إسلامي", desc: "القرآن الكريم، السنة النبوية، والبرامج الإسلامية." }
+    ];
 
-    let portalData = loadPortalData();
-    let activeSectionId = null;
+    const SUPPORTED_EXTENSIONS = [
+      "m3u", "m3u8", "ts", "m2ts", "mts", "mp4", "m4v", "mov", "avi", "mkv",
+      "flv", "webm", "wmv", "mpg", "mpeg", "3gp", "ogg", "ogv", "asf", "vob",
+      "aac", "mp3", "ac3", "eac3", "wav", "flac", "opus", "m4a", "mpd", "ism"
+    ];
 
-    function loadPortalData() {
+    const SUPPORTED_PROTOCOLS = [
+      "rtmp", "rtmps", "rtsp", "rtp", "udp", "http", "https", "srt", "rist", "webrtc"
+    ];
+
+    const defaultChannels = [
+      {
+        id: "ch_init_1",
+        name: "قناة الجزيرة الآن - البث الحي",
+        url: "https://www.youtube.com/live/bNyUyrR0PHo?si=u8qFc73sZV7huqxq",
+        category: "news",
+        status: "ok"
+      },
+      {
+        id: "ch_init_2",
+        name: "العربية مباشر - بث حي",
+        url: "https://www.youtube.com/live/n7eQejkXbnM?si=khBJHtyYG7xzm4Dx",
+        category: "news",
+        status: "ok"
+      }
+    ];
+
+    let channels = loadChannels();
+    let activePublicCategory = "general";
+    let currentPreviewChannelId = null;
+    let activeHlsInstances = [];
+
+    function loadChannels() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
-        return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultData));
-      } catch (e) {
-        return JSON.parse(JSON.stringify(defaultData));
+        return saved ? JSON.parse(saved) : [...defaultChannels];
+      } catch {
+        return [...defaultChannels];
       }
     }
 
-    function savePortalData() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(portalData));
+    function saveChannels() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(channels));
       renderHome();
-      renderAdmin();
+      renderAdminList();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastAlert");
+      el.innerHTML = msg;
+      el.style.display = "block";
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => { el.style.display = "none"; }, 4500);
+    }
+
+    /* اكتشاف صيغة/بروتوكول الرابط */
+    function detectFormat(url) {
+      const clean = url.trim().toLowerCase();
+      if (extractYouTubeId(url)) return "YouTube Live";
+      const protoMatch = clean.match(/^([a-z0-9]+):\/\//);
+      const proto = protoMatch ? protoMatch[1] : "";
+
+      if (["rtmp", "rtmps", "rtsp", "rtp", "udp", "srt", "rist", "webrtc"].includes(proto)) {
+        return proto.toUpperCase();
+      }
+      if (clean.includes(".m3u8")) return "HLS (.m3u8)";
+      if (clean.includes(".m3u")) return "M3U Playlist";
+      if (clean.includes(".mpd")) return "MPEG-DASH";
+      if (clean.includes(".ism") || clean.includes("manifest")) return "MSS (Smooth)";
+
+      const pathPart = clean.split("?")[0].split("#")[0];
+      const ext = pathPart.includes(".") ? pathPart.split(".").pop() : "";
+      if (SUPPORTED_EXTENSIONS.includes(ext)) {
+        return ext === "ts" ? "MPEG-TS (.ts)" : `.${ext.toUpperCase()}`;
+      }
+      if (SUPPORTED_PROTOCOLS.includes(proto)) return proto.toUpperCase();
+      return "STREAM";
+    }
+
+    /* الفرز التلقائي الذكي في الأقسام الخمسة */
+    function autoClassifyCategory(name, groupTitle = "") {
+      const text = `${name} ${groupTitle}`.toLowerCase();
+
+      if (/(قرآن|القرآن|السنة|إسلام|اسلام|مكة|المدينة|الحرم|المجد|الرسالة|اقرأ|عفاسي|تلاوة|quran|sunnah|islamic|makkah)/.test(text)) {
+        return "islamic";
+      }
+      if (/(أطفال|اطفال|كرتون|سبيستون|طيو|ماجد|براعم|جيم|سمسم|ميكي|kids|cartoon|spacetoon|nickelodeon|disney)/.test(text)) {
+        return "kids";
+      }
+      if (/(رياض|سبورت|كورة|الدوري|الكأس|الكاس|أبوظبي الرياض|السعودية الرياض|bein|ssc|sport|sports|nba|espn|fox sports|alkass)/.test(text)) {
+        return "sports";
+      }
+      if (/(أخبار|اخبار|الجزيرة|العربية|الإخبارية|الاخبارية|الحدث|سكاي|بي بي سي|فرانس|الشرق|rt|cnn|bbc|sky|news|aljazeera|alarabiya)/.test(text)) {
+        return "news";
+      }
+      return "general";
     }
 
     function extractYouTubeId(url) {
@@ -501,41 +825,323 @@
       return match ? match[1] : null;
     }
 
-    /* التنقل بين الواجهات */
-    function switchView(viewName) {
-      closePlayer();
-      document.querySelectorAll(".view-panel").forEach(v => v.classList.remove("active"));
-      if (viewName === "home") {
+    /* إضافة القنوات مع منع التكرار */
+    function addChannelsBulk(items, forcedCategory = "auto") {
+      let added = 0;
+      let duplicates = 0;
+
+      const existingUrls = new Set(channels.map(c => c.url.trim().toLowerCase()));
+      const existingNames = new Set(channels.map(c => c.name.trim().toLowerCase()));
+
+      items.forEach(item => {
+        const cleanUrl = (item.url || "").trim();
+        const cleanName = (item.name || "").trim() || "قناة بدون اسم";
+        if (!cleanUrl) return;
+
+        if (existingUrls.has(cleanUrl.toLowerCase()) || existingNames.has(cleanName.toLowerCase())) {
+          duplicates++;
+          return;
+        }
+
+        const cat = forcedCategory === "auto"
+          ? autoClassifyCategory(cleanName, item.group || "")
+          : forcedCategory;
+
+        channels.push({
+          id: "ch_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          name: cleanName,
+          url: cleanUrl,
+          category: cat,
+          status: "unknown"
+        });
+
+        existingUrls.add(cleanUrl.toLowerCase());
+        existingNames.add(cleanName.toLowerCase());
+        added++;
+      });
+
+      saveChannels();
+      showToast(`تمت إضافة <b>${added}</b> قناة جديدة.<br>تم استبعاد <b>${duplicates}</b> قناة مكررة.`);
+    }
+
+    /* تحليل نصوص وقوائم M3U / M3U8 */
+    function parseM3UContent(content) {
+      const lines = content.split(/\r?\n/);
+      const parsed = [];
+      let currentName = "";
+      let currentGroup = "";
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line) continue;
+
+        if (line.startsWith("#EXTINF")) {
+          const groupMatch = line.match(/group-title="([^"]*)"/i);
+          currentGroup = groupMatch ? groupMatch[1] : "";
+          const commaIdx = line.lastIndexOf(",");
+          currentName = commaIdx !== -1 ? line.slice(commaIdx + 1).trim() : "";
+        } else if (!line.startsWith("#")) {
+          const namedStreamMatch = line.match(/^([^:]+):\s*(https?:\/\/.+|rtmp.+|rtsp.+|udp.+|srt.+)$/i);
+          if (namedStreamMatch && !currentName) {
+            parsed.push({
+              name: namedStreamMatch[1].trim(),
+              url: namedStreamMatch[2].trim(),
+              group: currentGroup
+            });
+          } else {
+            parsed.push({
+              name: currentName || line.split("/").pop().split("?")[0] || "بث مباشر",
+              url: line,
+              group: currentGroup
+            });
+          }
+          currentName = "";
+          currentGroup = "";
+        }
+      }
+      return parsed;
+    }
+
+    /* إضافة رابط فردي */
+    function addSingleLink() {
+      const nameVal = document.getElementById("singleName").value.trim();
+      const urlVal = document.getElementById("singleUrl").value.trim();
+      const catVal = document.getElementById("singleCategory").value;
+
+      if (!urlVal) return showToast("يرجى إدخال رابط البث أولاً.");
+
+      if (urlVal.includes("\n") || urlVal.includes("#EXTINF")) {
+        const parsed = parseM3UContent(urlVal);
+        addChannelsBulk(parsed, catVal);
+      } else {
+        addChannelsBulk([{ name: nameVal || detectFormat(urlVal), url: urlVal }], catVal);
+      }
+
+      document.getElementById("singleName").value = "";
+      document.getElementById("singleUrl").value = "";
+    }
+
+    /* استيراد من رابط خارجي */
+    async function importFromUrl() {
+      const url = document.getElementById("remotePlaylistUrl").value.trim();
+      const cat = document.getElementById("remoteDefaultCat").value;
+      if (!url) return showToast("يرجى وضع رابط القائمة (.m3u أو .m3u8)");
+
+      showToast("جاري جلب القائمة وتحليل الروابط...");
+      try {
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const text = await res.text();
+        const parsed = parseM3UContent(text);
+        if (parsed.length === 0) {
+          addChannelsBulk([{ name: url.split("/").pop().split("?")[0], url }], cat);
+        } else {
+          addChannelsBulk(parsed, cat);
+        }
+        document.getElementById("remotePlaylistUrl").value = "";
+      } catch {
+        showToast("تعذر جلب الرابط مباشرة بسبب قيود CORS من الخادم المصدر، يمكنك تنزيل الملف واستيراده من تبويب 'استيراد من ملف'.");
+      }
+    }
+
+    /* استيراد من ملف محلي */
+    function importFromFile() {
+      const fileInput = document.getElementById("playlistFileInput");
+      const cat = document.getElementById("fileDefaultCat").value;
+      const file = fileInput.files[0];
+      if (!file) return showToast("يرجى اختيار ملف أولاً.");
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        const content = e.target.result;
+        if (file.name.endsWith(".json")) {
+          try {
+            const data = JSON.parse(content);
+            if (Array.isArray(data)) addChannelsBulk(data, cat);
+          } catch {
+            showToast("ملف JSON غير صالح.");
+          }
+        } else {
+          const parsed = parseM3UContent(content);
+          addChannelsBulk(parsed, cat);
+        }
+        fileInput.value = "";
+      };
+      reader.readAsText(file);
+    }
+
+    /* مشغل الوسائط الموحد */
+    function mountStreamPlayer(mountEl, channel, onStatusDetected) {
+      cleanupPlayers();
+      const url = channel.url.trim();
+      const ytId = extractYouTubeId(url);
+
+      if (ytId) {
+        mountEl.innerHTML = `<iframe class="video-frame" src="https://www.youtube.com/embed/${ytId}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+        if (onStatusDetected) onStatusDetected("ok");
+        return;
+      }
+
+      const lower = url.toLowerCase();
+      if (/^(rtmp|rtmps|rtsp|rtp|udp|srt|rist):\/\//.test(lower)) {
+        mountEl.innerHTML = `
+          <div style="aspect-ratio:16/9; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; gap:12px;">
+            <strong style="color:var(--gold);">بروتوكول بث احترافي (${detectFormat(url)})</strong>
+            <p style="color:var(--text-muted); max-width:480px; font-size:0.9rem;">
+              المتصفحات لا تشغل بروتوكولات RTMP/RTSP/UDP/SRT مباشرة بدون خادم تحويل. يمكنك تشغيله فوراً في مشغل VLC:
+            </p>
+            <a class="btn btn-gold" href="vlc://${url}">▶ فتح الرابط في تطبيق VLC</a>
+          </div>`;
+        return;
+      }
+
+      const video = document.createElement("video");
+      video.className = "video-frame";
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      mountEl.innerHTML = "";
+      mountEl.appendChild(video);
+
+      video.addEventListener("playing", () => {
+        if (onStatusDetected) onStatusDetected("ok");
+      });
+
+      video.addEventListener("error", () => {
+        if (onStatusDetected) onStatusDetected("broken");
+      });
+
+      if (lower.includes(".m3u8") && window.Hls && Hls.isSupported()) {
+        const hls = new Hls();
+        hls.loadSource(url);
+        hls.attachMedia(video);
+        hls.on(Hls.Events.MANIFEST_PARSED, () => {
+          video.play().catch(() => {});
+          if (onStatusDetected) onStatusDetected("ok");
+        });
+        hls.on(Hls.Events.ERROR, (event, data) => {
+          if (data.fatal && onStatusDetected) onStatusDetected("broken");
+        });
+        activeHlsInstances.push(hls);
+      } else if (lower.includes(".mpd") && window.dashjs) {
+        const player = dashjs.MediaPlayer().create();
+        player.initialize(video, url, true);
+      } else {
+        video.src = url;
+        video.play().catch(() => {});
+      }
+    }
+
+    function cleanupPlayers() {
+      activeHlsInstances.forEach(h => { try { h.destroy(); } catch {} });
+      activeHlsInstances = [];
+    }
+
+    /* معاينة قناة في شاشة لوحة التحكم */
+    function previewChannelInAdmin(chId) {
+      const ch = channels.find(c => c.id === chId);
+      if (!ch) return;
+      currentPreviewChannelId = chId;
+
+      document.getElementById("adminNowPlaying").textContent = `${ch.name} (${detectFormat(ch.url)})`;
+      document.getElementById("adminVlcLink").href = `vlc://${ch.url}`;
+      const statusBadge = document.getElementById("adminPlayerStatus");
+      statusBadge.className = "status-pill status-unknown";
+      statusBadge.textContent = "جاري الاختبار...";
+
+      const mount = document.getElementById("adminPlayerMount");
+      mountStreamPlayer(mount, ch, detectedStatus => {
+        ch.status = detectedStatus;
+        statusBadge.className = detectedStatus === "ok" ? "status-pill status-ok" : "status-pill status-broken";
+        statusBadge.textContent = detectedStatus === "ok" ? "✓ القناة شغالة" : "✕ القناة متعطلة";
+        saveChannels();
+      });
+    }
+
+    function markCurrentPreviewStatus(status) {
+      if (!currentPreviewChannelId) return showToast("اختر قناة للمعاينة أولاً.");
+      const ch = channels.find(c => c.id === currentPreviewChannelId);
+      if (ch) {
+        ch.status = status;
+        saveChannels();
+        const badge = document.getElementById("adminPlayerStatus");
+        badge.className = status === "ok" ? "status-pill status-ok" : "status-pill status-broken";
+        badge.textContent = status === "ok" ? "✓ تم التأكيد: شغالة" : "✕ تم التحديد: متعطلة";
+      }
+    }
+
+    /* فحص حالة الروابط دفعة واحدة */
+    async function checkAllChannelsHealth() {
+      showToast("جاري فحص روابط القنوات، قد يستغرق ذلك بضع ثوانٍ...");
+      for (const ch of channels) {
+        if (extractYouTubeId(ch.url)) {
+          ch.status = "ok";
+          continue;
+        }
+        if (/^(rtmp|rtmps|rtsp|rtp|udp|srt|rist):\/\//.test(ch.url.toLowerCase())) {
+          continue;
+        }
+        try {
+          const controller = new AbortController();
+          const timeout = setTimeout(() => controller.abort(), 5000);
+          await fetch(ch.url, { method: "HEAD", mode: "no-cors", signal: controller.signal });
+          clearTimeout(timeout);
+          ch.status = "ok";
+        } catch {
+          ch.status = "broken";
+        }
+      }
+      saveChannels();
+      showToast("اكتمل فحص حالة القنوات.");
+    }
+
+    function deleteBrokenChannels() {
+      const brokenCount = channels.filter(c => c.status === "broken").length;
+      if (brokenCount === 0) return showToast("لا توجد قنوات محددة كمتعطلة حالياً.");
+      if (!confirm(`سيتم حذف ${brokenCount} قناة متعطلة، هل أنت متأكد؟`)) return;
+      channels = channels.filter(c => c.status !== "broken");
+      saveChannels();
+      showToast(`تم حذف ${brokenCount} قناة متعطلة.`);
+    }
+
+    /* التنقل بين الصفحات */
+    function switchView(view) {
+      cleanupPlayers();
+      document.getElementById("publicPlayerMount").innerHTML = "";
+      document.getElementById("playerContainer").classList.remove("active");
+
+      document.querySelectorAll(".view-panel").forEach(p => p.classList.remove("active"));
+      if (view === "home") {
         document.getElementById("homeView").classList.add("active");
         renderHome();
-      } else if (viewName === "category") {
+      } else if (view === "category") {
         document.getElementById("categoryView").classList.add("active");
-      } else if (viewName === "admin") {
+      } else if (view === "admin") {
         document.getElementById("adminView").classList.add("active");
-        renderAdmin();
+        renderAdminList();
       }
+    }
+
+    function switchAddTab(tabKey, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("tab_" + tabKey).classList.add("active");
     }
 
     /* عرض الصفحة الرئيسية */
     function renderHome() {
       const grid = document.getElementById("sectionsGrid");
-      const visibleSections = portalData.sections.filter(s => s.visible);
-
-      if (visibleSections.length === 0) {
-        grid.innerHTML = `<div class="empty-msg">لا توجد أقسام مفعّلة حالياً. افتح لوحة التحكم لإضافة قسم جديد.</div>`;
-        return;
-      }
-
-      grid.innerHTML = visibleSections.map(sec => {
-        const count = sec.channels.filter(c => c.visible).length;
+      grid.innerHTML = SECTIONS_META.map(sec => {
+        const count = channels.filter(c => c.category === sec.id && c.status !== "broken").length;
         return `
-          <div class="section-card" onclick="openSection('${sec.id}')">
+          <div class="section-card" onclick="openCategory('${sec.id}')">
             <div>
               <div class="section-title">${sec.title}</div>
-              <p class="section-desc">${sec.desc || "اضغط لعرض القنوات المتاحة في هذا القسم."}</p>
+              <p class="section-desc">${sec.desc}</p>
             </div>
             <div class="section-footer">
-              <span>${count} قنوات متاحة</span>
+              <span>${count} قناة متاحة</span>
               <span>فتح القسم ←</span>
             </div>
           </div>
@@ -543,282 +1149,121 @@
       }).join("");
     }
 
-    /* فتح صفحة القسم */
-    function openSection(sectionId) {
-      activeSectionId = sectionId;
-      const section = portalData.sections.find(s => s.id === sectionId);
-      if (!section) return;
+    /* فتح صفحة القسم للزوار */
+    function openCategory(catId) {
+      activePublicCategory = catId;
+      const meta = SECTIONS_META.find(s => s.id === catId);
+      document.getElementById("sectionHeading").textContent = `قسم: ${meta.title}`;
 
-      document.getElementById("sectionHeading").textContent = section.title;
       const list = document.getElementById("channelsList");
-      const visibleChannels = section.channels.filter(c => c.visible);
+      const items = channels.filter(c => c.category === catId && c.status !== "broken");
 
-      if (visibleChannels.length === 0) {
-        list.innerHTML = `<div class="empty-msg">لا توجد قنوات مفعّلة في هذا القسم حالياً.</div>`;
+      if (items.length === 0) {
+        list.innerHTML = `<div style="color:var(--text-muted); padding:20px;">لا توجد قنوات شغالة في هذا القسم حالياً.</div>`;
       } else {
-        list.innerHTML = visibleChannels.map((ch, idx) => {
-          const isYT = Boolean(extractYouTubeId(ch.url));
-          return `
-            <div class="channel-item">
-              <div class="channel-info">
-                <h4>${idx + 1}. ${ch.name}</h4>
-                <span>${isYT ? "YouTube Live" : "رابط بث مباشر"}</span>
-              </div>
-              <button class="btn btn-gold" onclick="playChannel('${ch.id}')">▶ تشغيل</button>
+        list.innerHTML = items.map((ch, idx) => `
+          <div class="channel-item">
+            <div class="channel-info">
+              <h4>${idx + 1}. ${ch.name}</h4>
+              <span class="badge-format">${detectFormat(ch.url)}</span>
             </div>
-          `;
-        }).join("");
+            <button class="btn btn-gold" onclick="playPublicChannel('${ch.id}')">▶ تشغيل</button>
+          </div>
+        `).join("");
       }
-
       switchView("category");
     }
 
-    /* تشغيل البث */
-    function playChannel(channelId) {
-      const section = portalData.sections.find(s => s.id === activeSectionId);
-      if (!section) return;
-      const ch = section.channels.find(c => c.id === channelId);
+    function playPublicChannel(chId) {
+      const ch = channels.find(c => c.id === chId);
       if (!ch) return;
-
-      const playerBox = document.getElementById("playerContainer");
-      const mount = document.getElementById("playerMount");
+      const container = document.getElementById("playerContainer");
       document.getElementById("nowPlayingTitle").textContent = ch.name;
-
-      const ytId = extractYouTubeId(ch.url);
-      if (ytId) {
-        mount.innerHTML = `<iframe class="video-frame" src="https://www.youtube.com/embed/${ytId}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
-      } else {
-        mount.innerHTML = `<video class="video-frame" src="${ch.url}" controls autoplay playsinline></video>`;
-      }
-
-      playerBox.classList.add("active");
-      playerBox.scrollIntoView({ behavior: "smooth" });
+      document.getElementById("externalVlcBtn").href = `vlc://${ch.url}`;
+      container.classList.add("active");
+      mountStreamPlayer(document.getElementById("publicPlayerMount"), ch, null);
+      container.scrollIntoView({ behavior: "smooth" });
     }
 
-    function closePlayer() {
-      const playerBox = document.getElementById("playerContainer");
-      document.getElementById("playerMount").innerHTML = "";
-      playerBox.classList.remove("active");
+    function closePublicPlayer() {
+      cleanupPlayers();
+      document.getElementById("publicPlayerMount").innerHTML = "";
+      document.getElementById("playerContainer").classList.remove("active");
     }
 
-    /* لوحة التحكم: عرض وإدارة */
-    function renderAdmin() {
-      const secList = document.getElementById("adminSectionsList");
-      const secSelect = document.getElementById("channelSectionSelect");
-      const previousSelected = secSelect.value;
+    /* عرض قائمة القنوات في لوحة التحكم */
+    function renderAdminList() {
+      const filterCat = document.getElementById("adminFilterCategory").value;
+      const filterStat = document.getElementById("adminFilterStatus").value;
+      const listEl = document.getElementById("adminChannelsList");
 
-      secList.innerHTML = portalData.sections.map((sec, index) => `
-        <div class="manage-row ${sec.visible ? "" : "hidden-item"}">
-          <div>
-            <strong>${sec.title}</strong>
-            <div style="font-size:0.8rem; color:var(--text-muted);">${sec.channels.length} قناة</div>
-          </div>
-          <div class="row-actions">
-            <button class="btn btn-sm" onclick="moveSection(${index}, -1)">↑</button>
-            <button class="btn btn-sm" onclick="moveSection(${index}, 1)">↓</button>
-            <button class="btn btn-sm" onclick="editSection('${sec.id}')">تعديل</button>
-            <button class="btn btn-sm" onclick="toggleSection('${sec.id}')">${sec.visible ? "إخفاء" : "إظهار"}</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteSection('${sec.id}')">حذف</button>
-          </div>
-        </div>
-      `).join("");
+      const filtered = channels.filter(ch => {
+        const matchCat = filterCat === "all" || ch.category === filterCat;
+        const matchStat = filterStat === "all" || ch.status === filterStat;
+        return matchCat && matchStat;
+      });
 
-      secSelect.innerHTML = portalData.sections.map(sec =>
-        `<option value="${sec.id}">${sec.title}</option>`
-      ).join("");
+      const brokenTotal = channels.filter(c => c.status === "broken").length;
+      document.getElementById("totalChannelsBadge").textContent =
+        `الإجمالي: ${channels.length} | متعطلة: ${brokenTotal}`;
 
-      if (previousSelected && portalData.sections.some(s => s.id === previousSelected)) {
-        secSelect.value = previousSelected;
-      }
-
-      renderAdminChannels();
-    }
-
-    function renderAdminChannels() {
-      const secId = document.getElementById("channelSectionSelect").value;
-      const chList = document.getElementById("adminChannelsList");
-      const section = portalData.sections.find(s => s.id === secId);
-
-      if (!section || section.channels.length === 0) {
-        chList.innerHTML = `<div class="empty-msg">لا توجد قنوات في هذا القسم بعد.</div>`;
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div style="text-align:center; color:var(--text-muted); padding:24px;">لا توجد قنوات مطابقة للفلتر الحالي.</div>`;
         return;
       }
 
-      chList.innerHTML = section.channels.map((ch, idx) => `
-        <div class="manage-row ${ch.visible ? "" : "hidden-item"}">
-          <div style="max-width: 58%;">
-            <strong>${idx + 1}. ${ch.name}</strong>
-            <div style="font-size:0.78rem; color:var(--text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${ch.url}</div>
+      listEl.innerHTML = filtered.map(ch => {
+        const statusHtml = ch.status === "ok"
+          ? `<span class="status-pill status-ok">✓ شغالة</span>`
+          : ch.status === "broken"
+          ? `<span class="status-pill status-broken">✕ متعطلة</span>`
+          : `<span class="status-pill status-unknown">? غير مفحوصة</span>`;
+
+        return `
+          <div class="manage-row ${ch.status === "broken" ? "broken-row" : ""}">
+            <div style="max-width: 55%;">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">
+                <strong>${ch.name}</strong>
+                <span class="badge-format">${detectFormat(ch.url)}</span>
+                ${statusHtml}
+              </div>
+              <div style="font-size:0.78rem; color:var(--text-muted); direction:ltr; text-align:right; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                ${ch.url}
+              </div>
+            </div>
+            <div class="row-actions">
+              <select class="btn btn-sm" onchange="changeChannelCategory('${ch.id}', this.value)">
+                ${SECTIONS_META.map(s => `<option value="${s.id}" ${s.id === ch.category ? "selected" : ""}>${s.title}</option>`).join("")}
+              </select>
+              <button class="btn btn-emerald btn-sm" onclick="previewChannelInAdmin('${ch.id}')">📺 معاينة</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteChannel('${ch.id}')">حذف</button>
+            </div>
           </div>
-          <div class="row-actions">
-            <button class="btn btn-sm" onclick="moveChannel('${secId}', ${idx}, -1)">↑</button>
-            <button class="btn btn-sm" onclick="moveChannel('${secId}', ${idx}, 1)">↓</button>
-            <button class="btn btn-sm" onclick="editChannel('${secId}', '${ch.id}')">تعديل</button>
-            <button class="btn btn-sm" onclick="toggleChannel('${secId}', '${ch.id}')">${ch.visible ? "إخفاء" : "إظهار"}</button>
-            <button class="btn btn-danger btn-sm" onclick="deleteChannel('${secId}', '${ch.id}')">حذف</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
-    /* عمليات الأقسام */
-    function createSection() {
-      const titleInput = document.getElementById("newSecTitle");
-      const descInput = document.getElementById("newSecDesc");
-      const title = titleInput.value.trim();
-      const desc = descInput.value.trim();
-      if (!title) return alert("يرجى كتابة اسم القسم.");
-
-      portalData.sections.push({
-        id: "sec_" + Date.now(),
-        title,
-        desc,
-        visible: true,
-        channels: []
-      });
-
-      titleInput.value = "";
-      descInput.value = "";
-      savePortalData();
-    }
-
-    function editSection(secId) {
-      const sec = portalData.sections.find(s => s.id === secId);
-      if (!sec) return;
-      const newTitle = prompt("تعديل اسم القسم:", sec.title);
-      if (newTitle === null || !newTitle.trim()) return;
-      const newDesc = prompt("تعديل وصف القسم:", sec.desc || "");
-      sec.title = newTitle.trim();
-      if (newDesc !== null) sec.desc = newDesc.trim();
-      savePortalData();
-    }
-
-    function toggleSection(secId) {
-      const sec = portalData.sections.find(s => s.id === secId);
-      if (sec) {
-        sec.visible = !sec.visible;
-        savePortalData();
-      }
-    }
-
-    function moveSection(index, dir) {
-      const target = index + dir;
-      if (target < 0 || target >= portalData.sections.length) return;
-      const temp = portalData.sections[index];
-      portalData.sections[index] = portalData.sections[target];
-      portalData.sections[target] = temp;
-      savePortalData();
-    }
-
-    function deleteSection(secId) {
-      if (!confirm("هل أنت متأكد من حذف هذا القسم وجميع قنواته؟")) return;
-      portalData.sections = portalData.sections.filter(s => s.id !== secId);
-      savePortalData();
-    }
-
-    /* عمليات القنوات */
-    function createChannel() {
-      const secId = document.getElementById("channelSectionSelect").value;
-      const nameInput = document.getElementById("newChName");
-      const urlInput = document.getElementById("newChUrl");
-      const name = nameInput.value.trim();
-      const url = urlInput.value.trim();
-
-      if (!secId) return alert("يرجى إنشاء قسم أولاً.");
-      if (!name || !url) return alert("يرجى إدخال اسم القناة والرابط.");
-
-      const section = portalData.sections.find(s => s.id === secId);
-      section.channels.push({
-        id: "ch_" + Date.now(),
-        name,
-        url,
-        visible: true
-      });
-
-      nameInput.value = "";
-      urlInput.value = "";
-      savePortalData();
-    }
-
-    function editChannel(secId, chId) {
-      const sec = portalData.sections.find(s => s.id === secId);
-      const ch = sec?.channels.find(c => c.id === chId);
-      if (!ch) return;
-      const newName = prompt("تعديل اسم القناة:", ch.name);
-      if (newName === null || !newName.trim()) return;
-      const newUrl = prompt("تعديل رابط القناة:", ch.url);
-      if (newUrl === null || !newUrl.trim()) return;
-      ch.name = newName.trim();
-      ch.url = newUrl.trim();
-      savePortalData();
-    }
-
-    function toggleChannel(secId, chId) {
-      const sec = portalData.sections.find(s => s.id === secId);
-      const ch = sec?.channels.find(c => c.id === chId);
+    function changeChannelCategory(chId, newCat) {
+      const ch = channels.find(c => c.id === chId);
       if (ch) {
-        ch.visible = !ch.visible;
-        savePortalData();
+        ch.category = newCat;
+        saveChannels();
       }
     }
 
-    function moveChannel(secId, index, dir) {
-      const sec = portalData.sections.find(s => s.id === secId);
-      if (!sec) return;
-      const target = index + dir;
-      if (target < 0 || target >= sec.channels.length) return;
-      const temp = sec.channels[index];
-      sec.channels[index] = sec.channels[target];
-      sec.channels[target] = temp;
-      savePortalData();
+    function deleteChannel(chId) {
+      channels = channels.filter(c => c.id !== chId);
+      saveChannels();
     }
 
-    function deleteChannel(secId, chId) {
-      if (!confirm("هل تريد حذف هذه القناة؟")) return;
-      const sec = portalData.sections.find(s => s.id === secId);
-      if (sec) {
-        sec.channels = sec.channels.filter(c => c.id !== chId);
-        savePortalData();
-      }
-    }
-
-    /* النسخ الاحتياطي والاستعادة */
     function exportBackup() {
-      const blob = new Blob([JSON.stringify(portalData, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify(channels, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "portal-backup.json";
+      a.download = "channels-backup.json";
       a.click();
     }
 
-    function importBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = e => {
-        try {
-          const parsed = JSON.parse(e.target.result);
-          if (parsed && Array.isArray(parsed.sections)) {
-            portalData = parsed;
-            savePortalData();
-            alert("تم استيراد النسخة بنجاح.");
-          } else {
-            alert("صيغة الملف غير صحيحة.");
-          }
-        } catch {
-          alert("تعذر قراءة الملف.");
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function resetDefaultData() {
-      if (!confirm("سيتم مسح التعديلات والعودة للبيانات الافتراضية، هل أنت متأكد؟")) return;
-      portalData = JSON.parse(JSON.stringify(defaultData));
-      savePortalData();
-    }
-
-    // التشغيل الأولي
     renderHome();
   </script>
 </body>
