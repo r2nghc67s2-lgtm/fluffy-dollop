@@ -233,6 +233,11 @@
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      transition: 0.2s;
+    }
+
+    .channel-item:hover {
+      border-color: var(--emerald);
     }
 
     .channel-info h4 {
@@ -314,10 +319,15 @@
       return m ? m[1] : null;
     }
 
+    function isHlsStream(url) {
+      const u = url.trim().toLowerCase();
+      return u.includes(".m3u8") || u.includes("hls") || u.includes("playlist.m3u") || u.includes("index.m3u");
+    }
+
     function detectFormat(url) {
       const u = url.trim().toLowerCase();
       if (extractYouTubeId(url)) return "YouTube Live";
-      if (u.includes(".m3u8")) return "HLS (.m3u8)";
+      if (isHlsStream(u)) return "HLS (.m3u8)";
       if (u.includes(".mpd")) return "MPEG-DASH";
       const ext = u.split("?")[0].split("#")[0].split(".").pop();
       return ext ? ext.toUpperCase() : "STREAM";
@@ -375,6 +385,20 @@
       document.getElementById("categoryView").classList.add("active");
     }
 
+    function renderFallbackBox(mountEl, url) {
+      mountEl.innerHTML = `
+        <div style="aspect-ratio:16/9; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; gap:12px;">
+          <strong style="color:var(--crimson);">تعذر تشغيل البث مباشرة داخل المتصفح</strong>
+          <p style="color:var(--text-muted); max-width:480px; font-size:0.88rem; line-height:1.6;">
+            قد يكون البث مقيداً في المتصفح بسبب CORS أو يتطلب مشغلاً خارجياً. يمكنك فتحه مباشرة في VLC أو نافذة مستقلة:
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
+            <a class="btn btn-gold" href="vlc://${url}">▶ فتح في VLC</a>
+            <a class="btn btn-blue" href="${url}" target="_blank" rel="noopener">↗ فتح الرابط مباشرة</a>
+          </div>
+        </div>`;
+    }
+
     function playChannel(chId) {
       const ch = channels.find(c => c.id === chId);
       if (!ch) return;
@@ -385,10 +409,17 @@
       document.getElementById("nowPlayingTitle").textContent = ch.name;
       document.getElementById("externalVlcBtn").href = `vlc://${ch.url}`;
       box.classList.add("active");
+      box.scrollIntoView({ behavior: "smooth" });
 
       const ytId = extractYouTubeId(ch.url);
       if (ytId) {
         mount.innerHTML = `<iframe class="video-frame" src="https://www.youtube.com/embed/${ytId}?autoplay=1" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+        return;
+      }
+
+      const lower = ch.url.trim().toLowerCase();
+      if (/^(rtmp|rtmps|rtsp|rtp|udp|srt|rist):\/\//.test(lower)) {
+        renderFallbackBox(mount, ch.url);
         return;
       }
 
@@ -400,17 +431,42 @@
       mount.innerHTML = "";
       mount.appendChild(video);
 
-      const lower = ch.url.toLowerCase();
-      if (lower.includes(".m3u8") && window.Hls && Hls.isSupported()) {
-        hlsInstance = new Hls();
+      if (isHlsStream(lower) && window.Hls && Hls.isSupported()) {
+        hlsInstance = new Hls({
+          enableWorker: true,
+          lowLatencyMode: true,
+          manifestLoadingMaxRetry: 4,
+          manifestLoadingRetryDelay: 700,
+          levelLoadingMaxRetry: 4,
+          levelLoadingRetryDelay: 700,
+          fragLoadingMaxRetry: 4,
+          fragLoadingRetryDelay: 700,
+          xhrSetup: xhr => { xhr.withCredentials = false; }
+        });
         hlsInstance.loadSource(ch.url);
         hlsInstance.attachMedia(video);
         hlsInstance.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(() => {}));
+        hlsInstance.on(Hls.Events.ERROR, (ev, data) => {
+          if (data.fatal) {
+            if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+              try { hlsInstance.startLoad(); } catch { renderFallbackBox(mount, ch.url); }
+            } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
+              try { hlsInstance.recoverMediaError(); } catch { renderFallbackBox(mount, ch.url); }
+            } else {
+              renderFallbackBox(mount, ch.url);
+            }
+          }
+        });
+      } else if (video.canPlayType("application/vnd.apple.mpegurl") && isHlsStream(lower)) {
+        video.src = ch.url;
+        video.play().catch(() => {});
+        video.addEventListener("error", () => renderFallbackBox(mount, ch.url));
       } else if (lower.includes(".mpd") && window.dashjs) {
         dashjs.MediaPlayer().create().initialize(video, ch.url, true);
       } else {
         video.src = ch.url;
         video.play().catch(() => {});
+        video.addEventListener("error", () => renderFallbackBox(mount, ch.url));
       }
     }
 
